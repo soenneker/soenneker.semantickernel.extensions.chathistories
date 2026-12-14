@@ -122,7 +122,8 @@ public static class ChatHistoryLoggingExtensions
     public static ChatHistory AddSystemMessageLogged(this ChatHistory history, string content, ILogger? logger = null, LogLevel level = LogLevel.Information)
     {
         history.AddSystemMessage(content);
-        logger?.Log(level, "System message: {Content}", content);
+        if (logger?.IsEnabled(level) == true)
+            logger.Log(level, "System message: {Content}", content);
         return history;
     }
 
@@ -137,7 +138,8 @@ public static class ChatHistoryLoggingExtensions
     public static ChatHistory AddUserMessageLogged(this ChatHistory history, string content, ILogger? logger = null, LogLevel level = LogLevel.Information)
     {
         history.AddUserMessage(content);
-        logger?.Log(level, "User message: {Content}", content);
+        if (logger?.IsEnabled(level) == true)
+            logger.Log(level, "User message: {Content}", content);
         return history;
     }
 
@@ -152,7 +154,8 @@ public static class ChatHistoryLoggingExtensions
     public static ChatHistory AddAssistantMessageLogged(this ChatHistory history, string content, ILogger? logger = null, LogLevel level = LogLevel.Information)
     {
         history.AddAssistantMessage(content);
-        logger?.Log(level, "Assistant message: {Content}", content);
+        if (logger?.IsEnabled(level) == true)
+            logger.Log(level, "Assistant message: {Content}", content);
         return history;
     }
 
@@ -167,7 +170,8 @@ public static class ChatHistoryLoggingExtensions
     public static ChatHistory AddDeveloperMessageLogged(this ChatHistory history, string content, ILogger? logger = null, LogLevel level = LogLevel.Information)
     {
         history.AddDeveloperMessage(content);
-        logger?.Log(level, "Developer message: {Content}", content);
+        if (logger?.IsEnabled(level) == true)
+            logger.Log(level, "Developer message: {Content}", content);
         return history;
     }
 
@@ -180,11 +184,11 @@ public static class ChatHistoryLoggingExtensions
     /// <returns>The same <see cref="ChatHistory"/> instance, for fluent chaining.</returns>
     public static ChatHistory LogAllMessages(this ChatHistory history, ILogger? logger = null, LogLevel level = LogLevel.Information)
     {
+        if (logger?.IsEnabled(level) != true)
+            return history;
+
         foreach (ChatMessageContent message in history)
-        {
-            // You can customize the template as you like
-            logger?.Log(level, "{Role} message: {Content}", message.Role, message.Content);
-        }
+            logger.Log(level, "{Role} message: {Content}", message.Role, message.Content);
 
         return history;
     }

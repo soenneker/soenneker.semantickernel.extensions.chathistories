@@ -20,7 +20,7 @@ public static class ChatHistoryLoggingExtensions
     {
         foreach (ChatMessageContent message in source)
         {
-            target.AddMessage(message.Role, message.Content);
+            target.AddMessage(message.Role, message.Content ?? string.Empty);
         }
     }
 
@@ -63,7 +63,7 @@ public static class ChatHistoryLoggingExtensions
                 inserted = true;
             }
 
-            newHistory.AddMessage(message.Role, message.Content);
+            newHistory.AddMessage(message.Role, message.Content ?? string.Empty);
         }
 
         if (!inserted)
@@ -87,7 +87,7 @@ public static class ChatHistoryLoggingExtensions
         foreach (ChatMessageContent message in history)
         {
             if (message.Role != AuthorRole.System)
-                filtered.AddMessage(message.Role, message.Content);
+                filtered.AddMessage(message.Role, message.Content ?? string.Empty);
         }
 
         return filtered;
@@ -105,7 +105,7 @@ public static class ChatHistoryLoggingExtensions
 
         foreach (ChatMessageContent message in history)
         {
-            clone.AddMessage(message.Role, message.Content);
+            clone.AddMessage(message.Role, message.Content ?? string.Empty);
         }
 
         return clone;
@@ -188,7 +188,7 @@ public static class ChatHistoryLoggingExtensions
             return history;
 
         foreach (ChatMessageContent message in history)
-            logger.Log(level, "{Role} message: {Content}", message.Role, message.Content);
+            logger.Log(level, "{Role} message: {Content}", message.Role, message.Content ?? string.Empty);
 
         return history;
     }

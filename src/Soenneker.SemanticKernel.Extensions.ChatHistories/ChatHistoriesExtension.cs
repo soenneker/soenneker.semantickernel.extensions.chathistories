@@ -18,8 +18,17 @@ public static class ChatHistoryLoggingExtensions
     /// <param name="target">The target chat history to which the messages will be copied.</param>
     public static void CopyTo(this ChatHistory source, ChatHistory target)
     {
-        foreach (ChatMessageContent message in source)
+        if (ReferenceEquals(source, target))
         {
+            foreach (ChatMessageContent message in source)
+                target.AddMessage(message.Role, message.Content);
+
+            return;
+        }
+
+        for (int i = 0; i < source.Count; i++)
+        {
+            ChatMessageContent message = source[i];
             target.AddMessage(message.Role, message.Content);
         }
     }
@@ -84,8 +93,9 @@ public static class ChatHistoryLoggingExtensions
     {
         var filtered = new ChatHistory();
 
-        foreach (ChatMessageContent message in history)
+        for (int i = 0; i < history.Count; i++)
         {
+            ChatMessageContent message = history[i];
             if (message.Role != AuthorRole.System)
                 filtered.AddMessage(message.Role, message.Content);
         }
@@ -103,10 +113,7 @@ public static class ChatHistoryLoggingExtensions
     {
         var clone = new ChatHistory();
 
-        foreach (ChatMessageContent message in history)
-        {
-            clone.AddMessage(message.Role, message.Content);
-        }
+        history.CopyTo(clone);
 
         return clone;
     }

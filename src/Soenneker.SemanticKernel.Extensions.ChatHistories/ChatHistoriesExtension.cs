@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using System;
+using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using System.Diagnostics.Contracts;
@@ -11,6 +12,18 @@ namespace Soenneker.SemanticKernel.Extensions.ChatHistories;
 /// </summary>
 public static class ChatHistoryLoggingExtensions
 {
+    private static readonly LogDefineOptions _skipEnabledCheck = new() { SkipEnabledCheck = true };
+    private static readonly Action<ILogger, string?, Exception?> _logSystem =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "System message: {Content}", _skipEnabledCheck);
+    private static readonly Action<ILogger, string?, Exception?> _logUser =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "User message: {Content}", _skipEnabledCheck);
+    private static readonly Action<ILogger, string?, Exception?> _logAssistant =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "Assistant message: {Content}", _skipEnabledCheck);
+    private static readonly Action<ILogger, string?, Exception?> _logDeveloper =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "Developer message: {Content}", _skipEnabledCheck);
+    private static readonly Action<ILogger, AuthorRole, string?, Exception?> _logMessage =
+        LoggerMessage.Define<AuthorRole, string?>(LogLevel.Information, default, "{Role} message: {Content}", _skipEnabledCheck);
+
     /// <summary>
     /// Appends a text-only projection of each source message to the target history, preserving role and text content.
     /// </summary>
@@ -130,7 +143,12 @@ public static class ChatHistoryLoggingExtensions
     {
         history.AddSystemMessage(content);
         if (logger?.IsEnabled(level) == true)
-            logger.Log(level, "System message: {Content}", content);
+        {
+            if (level == LogLevel.Information)
+                _logSystem(logger, content, null);
+            else
+                logger.Log(level, "System message: {Content}", content);
+        }
         return history;
     }
 
@@ -146,7 +164,12 @@ public static class ChatHistoryLoggingExtensions
     {
         history.AddUserMessage(content);
         if (logger?.IsEnabled(level) == true)
-            logger.Log(level, "User message: {Content}", content);
+        {
+            if (level == LogLevel.Information)
+                _logUser(logger, content, null);
+            else
+                logger.Log(level, "User message: {Content}", content);
+        }
         return history;
     }
 
@@ -162,7 +185,12 @@ public static class ChatHistoryLoggingExtensions
     {
         history.AddAssistantMessage(content);
         if (logger?.IsEnabled(level) == true)
-            logger.Log(level, "Assistant message: {Content}", content);
+        {
+            if (level == LogLevel.Information)
+                _logAssistant(logger, content, null);
+            else
+                logger.Log(level, "Assistant message: {Content}", content);
+        }
         return history;
     }
 
@@ -178,7 +206,12 @@ public static class ChatHistoryLoggingExtensions
     {
         history.AddDeveloperMessage(content);
         if (logger?.IsEnabled(level) == true)
-            logger.Log(level, "Developer message: {Content}", content);
+        {
+            if (level == LogLevel.Information)
+                _logDeveloper(logger, content, null);
+            else
+                logger.Log(level, "Developer message: {Content}", content);
+        }
         return history;
     }
 
@@ -195,7 +228,12 @@ public static class ChatHistoryLoggingExtensions
             return history;
 
         foreach (ChatMessageContent message in history)
-            logger.Log(level, "{Role} message: {Content}", message.Role, message.Content);
+        {
+            if (level == LogLevel.Information)
+                _logMessage(logger, message.Role, message.Content, null);
+            else
+                logger.Log(level, "{Role} message: {Content}", message.Role, message.Content);
+        }
 
         return history;
     }
